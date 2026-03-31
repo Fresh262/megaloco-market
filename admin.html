@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin - MegaLoco Market</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <style>
+    :root {
+      --bg: #0f0f1a;
+      --gold: #ffd700;
+      --accent: #ff2d55;
+      --text: #eeeeee;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0f0f1a;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    h1 {
+      color: var(--gold);
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 2.8rem;
+    }
+
+    .orders-container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .order-card {
+      background: #1a1a2e;
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 25px;
+      margin-bottom: 25px;
+      box-shadow: 0 10px 30px rgba(255, 215, 0, 0.2);
+    }
+
+    .customer-info {
+      background: rgba(255, 215, 0, 0.1);
+      padding: 18px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border-left: 5px solid var(--gold);
+    }
+
+    .customer-info h3 {
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .customer-info p {
+      margin: 6px 0;
+      color: #ddd;
+    }
+
+    .items-list {
+      margin: 20px 0;
+    }
+
+    .item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #333;
+    }
+
+    .total {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-align: right;
+      margin-top: 15px;
+    }
+
+    .refresh-btn {
+      background: var(--gold);
+      color: #111;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 50px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📋 Admin - Pedidos MegaLoco Market</h1>
+
+  <div class="orders-container">
+    <button class="refresh-btn" onclick="loadOrders()">
+      <i class="fas fa-sync"></i> Actualizar Pedidos
+    </button>
+
+    <div id="orders-list"></div>
+  </div>
+
+  <script>
+    function loadOrders() {
+      const orders = JSON.parse(localStorage.getItem('megalocoOrders')) || [];
+      const container = document.getElementById('orders-list');
+      container.innerHTML = '';
+
+      if (orders.length === 0) {
+        container.innerHTML = '<p style="text-align:center;color:#888;padding:50px;">No hay pedidos todavía.</p>';
+        return;
+      }
+
+      orders.reverse().forEach(order => {
+        let itemsHTML = '';
+        order.items.forEach(item => {
+          itemsHTML += `
+            <div class="item">
+              <span>${item.name} × ${item.qty}</span>
+              <span>S/ ${(item.price * item.qty).toFixed(2)}</span>
+            </div>
+          `;
+        });
+
+        const customer = order.customer || {};
+
+        const card = document.createElement('div');
+        card.className = 'order-card';
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+            <div>
+              <strong style="color:var(--gold);">Pedido #${order.id}</strong><br>
+              <small style="color:#aaa;">${order.date}</small>
+            </div>
+            <div style="text-align:right;">
+              <div style="color:var(--accent);font-size:1.4rem;font-weight:700;">
+                S/ ${order.total.toFixed(2)}
+              </div>
+              <small>Envío: S/ ${order.shipping ? order.shipping.toFixed(2) : '0.00'}</small>
+            </div>
+          </div>
+
+          <!-- Información del Cliente -->
+          <div class="customer-info">
+            <h3>👤 Datos del Cliente</h3>
+            <p><strong>Nombres y Apellidos:</strong> ${customer.nombres || 'No registrado'}</p>
+            <p><strong>País:</strong> ${customer.pais || 'No registrado'}</p>
+            <p><strong>Departamento:</strong> ${customer.departamento || 'No registrado'}</p>
+            <p><strong>Provincia:</strong> ${customer.provincia || 'No registrado'}</p>
+            <p><strong>Dirección:</strong> ${customer.direccion || 'No registrado'}</p>
+            <p><strong>Referencia:</strong> ${customer.referencia || 'Sin referencia'}</p>
+            <p><strong>Código Postal:</strong> ${customer.codigo_postal || 'No registrado'}</p>
+            <p><strong>DNI:</strong> ${customer.dni || 'No registrado'}</p>
+            <p><strong>Teléfono:</strong> ${customer.telefono || 'No registrado'}</p>
+          </div>
+
+          <!-- Productos del Pedido -->
+          <h3 style="color:var(--gold);margin:15px 0 10px;">🛍️ Productos</h3>
+          <div class="items-list">
+            ${itemsHTML}
+          </div>
+
+          <div class="total">
+            Total Pedido: S/ ${order.total.toFixed(2)}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Cargar pedidos al abrir la página
+    window.onload = loadOrders;
+  </script>
+</body>
+</html>

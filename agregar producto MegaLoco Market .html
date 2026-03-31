@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Agregar Productos - MegaLoco Market</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0f0f1a;
+      color: #eee;
+      padding: 30px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    h1 { 
+      color: #ffd700; 
+      text-align: center; 
+      margin-bottom: 30px; 
+    }
+    .form-group { 
+      margin-bottom: 20px; 
+    }
+    label { 
+      display: block; 
+      margin-bottom: 8px; 
+      color: #ffd700; 
+    }
+    input, select {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #ffd700;
+      border-radius: 10px;
+      background: #1a1a2e;
+      color: white;
+      font-size: 1rem;
+    }
+    button {
+      background: linear-gradient(90deg, #ffd700, #ffaa00);
+      color: #111;
+      border: none;
+      padding: 16px 30px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+    }
+    .delete-btn {
+      background: #ff2d55;
+      color: white;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .products-list { 
+      margin-top: 40px; 
+    }
+    .product-item {
+      background: #1a1a2e;
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .product-item img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    .product-info {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>➕ Agregar Nuevos Productos</h1>
+
+  <form id="add-product-form">
+    <div class="form-group">
+      <label>Nombre del Producto</label>
+      <input type="text" id="nombre" required>
+    </div>
+    <div class="form-group">
+      <label>Precio (S/)</label>
+      <input type="number" step="0.01" id="precio" required>
+    </div>
+    <div class="form-group">
+      <label>Costo de Envío (S/)</label>
+      <input type="number" step="0.01" id="envio" value="8.00" required>
+    </div>
+    <div class="form-group">
+      <label>URL de la Imagen</label>
+      <input type="url" id="imagen" placeholder="https://..." required>
+    </div>
+    <div class="form-group">
+      <label>Categoría</label>
+      <select id="categoria" required>
+        <option value="electronicos">Electrónicos</option>
+        <option value="hogar">Hogar</option>
+        <option value="moda">Moda</option>
+        <option value="belleza">Belleza</option>
+        <option value="deportes">Deportes</option>
+      </select>
+    </div>
+
+    <button type="button" onclick="agregarProducto()">Agregar Producto a la Tienda</button>
+  </form>
+
+  <div class="products-list">
+    <h2>Productos Agregados</h2>
+    <div id="lista-productos"></div>
+  </div>
+
+<!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  
+  <script>
+  
+    // === CONFIGURACIÓN DE FIREBASE ===
+    const firebaseConfig = {
+      apiKey: "AIzaSyC3NPqeNIKf1P0hHLLMiDge8F7FSpW3bD8",
+      authDomain: "megaloco-market.firebaseapp.com",
+      projectId: "megaloco-market",
+      storageBucket: "megaloco-market.firebasestorage.app",
+      messagingSenderId: "600858723415",
+      appId: "1:600858723415:web:96464828f30b389af20f12",
+      measurementId: "G-W4CFNCZ38Y"
+    };
+
+    // Inicializar Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    async function agregarProducto() {
+      const nombre = document.getElementById('nombre').value.trim();
+      const precio = parseFloat(document.getElementById('precio').value);
+      const envio = parseFloat(document.getElementById('envio').value);
+      const imagen = document.getElementById('imagen').value.trim();
+      const categoria = document.getElementById('categoria').value;
+
+      if (!nombre || isNaN(precio) || !imagen || isNaN(envio)) {
+        alert("Por favor completa todos los campos obligatorios.");
+        return;
+      }
+
+      try {
+        await db.collection("productos").add({
+          name: nombre,
+          price: precio,
+          shipping: envio,
+          img: imagen,
+          category: categoria,
+          timestamp: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        alert("✅ Producto guardado correctamente en la nube.");
+        document.getElementById('add-product-form').reset();
+        mostrarProductos();
+      } catch (e) {
+        console.error("Error:", e);
+        alert("Error al guardar el producto. Revisa la consola (F12).");
+      }
+    }
+
+    async function mostrarProductos() {
+      const container = document.getElementById('lista-productos');
+      container.innerHTML = '<p style="color:#888;text-align:center;">Cargando productos desde la nube...</p>';
+
+      try {
+        const snapshot = await db.collection("productos").orderBy("timestamp", "desc").get();
+        container.innerHTML = '';
+
+        if (snapshot.empty) {
+          container.innerHTML = '<p style="color:#888;">Aún no hay productos.</p>';
+          return;
+        }
+
+        snapshot.forEach(doc => {
+          const p = doc.data();
+          const div = document.createElement('div');
+          div.className = 'product-item';
+          div.innerHTML = `
+            <img src="${p.img}" 
+                 alt="${p.name}"
+                 style="width:80px; height:80px; object-fit:cover; border-radius:8px;"
+                 onerror="this.onerror=null; this.src='https://via.placeholder.com/80x80/333/ffd700?text=Sin+Foto';">
+            <div class="product-info">
+              <strong>${p.name}</strong><br>
+              <span style="color:#ffd700;">Precio: S/ ${p.price}</span><br>
+              <span style="color:#ffdd88;">Envío: S/ ${p.shipping || 8.00}</span><br>
+              <small>Categoría: ${p.category}</small>
+            </div>
+            <button class="delete-btn" onclick="eliminarProducto('${doc.id}')">
+              <i class="fas fa-trash"></i> Eliminar
+            </button>
+          `;
+          container.appendChild(div);
+        });
+      } catch (e) {
+        console.error("Error cargando productos:", e);
+        container.innerHTML = '<p style="color:red;">Error al cargar los productos desde la nube.</p>';
+      }
+    }
+
+    async function eliminarProducto(docId) {
+      if (!confirm("¿Estás seguro de eliminar este producto permanentemente?")) return;
+      try {
+        await db.collection("productos").doc(docId).delete();
+        mostrarProductos();
+      } catch (e) {
+        alert("Error al eliminar.");
+        console.error(e);
+      }
+    }
+
+    // Cargar productos al abrir la página
+    window.onload = mostrarProductos;
+  </script>
+</body>
+</html>

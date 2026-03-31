@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MegaLoco Market - Tienda Online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  
+  <style>
+    :root {
+      --bg: #0f0f1a;
+      --gold: #ffd700;
+      --silver: #c0c0c0;
+      --accent: #ff2d55;
+      --text: #eeeeee;
+      --light-text: #aaaaaa;
+      --shadow: 0 0 30px rgba(255, 215, 0, 0.4);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0f0f1a 0%, #1a0022 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 15px;
+    }
+
+    .logo-container { position: fixed; top: 60px; left: 25px; z-index: 1000; }
+    .logo { width: 100px; height: auto; filter: drop-shadow(0 0 25px var(--gold)); }
+
+    .cart-container {
+      position: fixed; top: 25px; right: 25px; z-index: 1000;
+      background: rgba(15,15,26,0.95); backdrop-filter: blur(10px);
+      padding: 12px 24px; border-radius: 50px; border: 2px solid var(--gold);
+      box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px;
+      cursor: pointer; transition: all 0.3s;
+    }
+    .cart-container:hover { transform: scale(1.08); border-color: var(--accent); }
+
+    header { text-align: center; padding: 140px 0 70px; }
+    h1 { 
+      font-family:'Poppins',sans-serif; font-size:4.2rem; font-weight:800; 
+      background:linear-gradient(90deg, var(--gold), #ffaa00); 
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; 
+    }
+    .subtitle { font-size: 1.45rem; color: var(--silver); margin-top: 12px; }
+
+    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 30px; max-width: 1400px; margin: 0 auto; }
+
+    .card {
+      background: rgba(30,30,50,0.95); border: 2px solid rgba(255,215,0,0.3);
+      border-radius: 22px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      transition: all 0.4s ease; cursor: pointer; position: relative;
+    }
+    .card:hover { transform: translateY(-18px); border-color: var(--gold); }
+
+    .card img { width: 100%; height: 250px; object-fit: cover; }
+    .card:hover img { transform: scale(1.08); }
+
+    .add-to-cart-btn, .pay-now-btn {
+      background: linear-gradient(90deg, var(--gold), #ffaa00);
+      color: #111; font-weight: 700; border: none;
+      padding: 16px; border-radius: 50px; width: 100%; margin-top: 15px;
+      font-size: 1.1rem;
+      transition: all 0.3s;
+    }
+    .pay-now-btn {
+      background: linear-gradient(90deg, var(--accent), #ff6b8b);
+      color: white;
+      font-size: 1.35rem;
+      padding: 18px;
+    }
+  
+    .filter-btn {
+      padding: 12px 26px;
+      border-radius: 50px;
+      border: none;
+      margin: 6px;
+      font-weight: 700;
+      transition: all 0.3s;
+    }
+    .filter-btn.active {
+      background: var(--gold) !important;
+      color: #111 !important;
+      box-shadow: 0 4px 15px rgba(255,215,0,0.4);
+    }
+
+    .modal { 
+      display: none; 
+      position: fixed; 
+      inset: 0; 
+      background: rgba(15,15,26,0.95); 
+      z-index: 2000; 
+      align-items: center; 
+      justify-content: center;
+      backdrop-filter: blur(10px);
+    }
+    .modal-content { 
+      background: #1a1a2e; 
+      border: 3px solid var(--gold);
+      border-radius: 24px; 
+      width: 92%; 
+      max-width: 650px; 
+      box-shadow: 0 0 60px rgba(255,215,0,0.5);
+    }
+
+    .cart-header { 
+      background: linear-gradient(90deg, var(--gold), #ffaa00); 
+      color: #111; padding: 26px; text-align: center; 
+      font-size: 1.65rem; font-weight: 700; 
+    }
+
+    .cart-items { max-height: 420px; overflow-y: auto; padding: 24px; }
+    .cart-total { padding: 26px; background: rgba(255,215,0,0.1); font-size: 1.6rem; font-weight: 700; color: var(--gold); text-align: center; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; margin-bottom: 6px; color: var(--silver); }
+    .form-group input { 
+      width: 100%; padding: 14px; border: 2px solid #444; 
+      border-radius: 10px; background: #222; color: white; 
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Logo y Carrito -->
+  <div class="logo-container">
+    <img src="https://i.postimg.cc/8zdkC34d/image-35.jpg" alt="MegaLoco Market Logo" class="logo">
+  </div>
+
+  <div class="cart-container" id="cart-trigger">
+    <i class="fas fa-shopping-cart" style="font-size:1.95rem;color:var(--gold);"></i>
+    <span id="cart-count" style="background:var(--accent);color:white;padding:6px 13px;border-radius:50%;font-size:1.05rem;font-weight:700;">0</span>
+  </div>
+
+  <header>
+    <h1>MEGALOCO MARKET</h1>
+    <p class="subtitle">¡Locura total en precios y calidad! 🛍️✨</p>
+  </header>
+
+  <!-- Búsqueda -->
+  <div style="max-width:560px;margin:0 auto 45px;position:relative;">
+    <span style="position:absolute;left:24px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:1.7rem;">🔍</span>
+    <input type="text" id="searchInput" placeholder="Busca lo que sea... ¡está aquí!" 
+           style="width:100%;padding:18px 24px 18px 65px;border:3px solid var(--gold);border-radius:50px;background:rgba(30,30,50,0.9);color:var(--text);font-size:1.15rem;">
+  </div>
+
+  <!-- Categorías -->
+  <div style="text-align:center;margin-bottom:45px;">
+    <button class="filter-btn active" data-filter="all">TODOS</button>
+    <button class="filter-btn" data-filter="electronicos">Electrónicos</button>
+    <button class="filter-btn" data-filter="moda">Moda</button>
+    <button class="filter-btn" data-filter="hogar">Hogar</button>
+    <button class="filter-btn" data-filter="belleza">Belleza</button>
+    <button class="filter-btn" data-filter="deportes">Deportes</button>
+  </div>
+
+  <div class="gallery" id="gallery"></div>
+
+  <!-- Modal Carrito -->
+  <div id="cart-modal" class="modal">
+    <div class="modal-content">
+      <div class="cart-header">🛒 Tu Carrito MegaLoco</div>
+      <div class="free-shipping-bar" id="free-shipping-bar">
+        ¡Te faltan S/ <span id="amount-left">50.00</span> para envío GRATIS! 🔥
+        <div class="progress-container"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+      </div>
+      <div class="cart-items" id="cart-items"></div>
+      <div class="cart-total">Total: S/ <span id="cart-total">0.00</span></div>
+      <button id="pay-now-btn" class="pay-now-btn">PAGAR AHORA 💰</button>
+    </div>
+  </div>
+
+  <!-- Modal Resumen -->
+  <div id="summary-modal" class="modal">
+    <div class="modal-content" style="padding:25px;">
+      <h2 style="text-align:center;color:var(--gold);">Resumen de tu Pedido</h2>
+      <div id="summary-items" style="margin:20px 0;"></div>
+      <button id="confirm-order-btn" style="background:linear-gradient(90deg,var(--gold),#ffaa00);color:#111;border:none;padding:18px;width:100%;border-radius:50px;font-weight:700;">Confirmar Pedido</button>
+      <button onclick="closeSummaryModal()" style="background:none;border:none;color:#888;margin-top:15px;width:100%;">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- Formulario de Cliente -->
+  <div id="customer-form-modal" class="modal">
+    <div class="modal-content" style="padding:30px;">
+      <h2 style="text-align:center;color:var(--gold);margin-bottom:25px;">Completa tus datos para el envío</h2>
+      <form id="customer-form">
+        <div class="form-group"><label>Nombres y Apellidos</label><input type="text" id="nombres" required></div>
+        <div class="form-group"><label>País</label><input type="text" id="pais" value="Perú" required></div>
+        <div class="form-group"><label>Departamento</label><input type="text" id="departamento" required></div>
+        <div class="form-group"><label>Provincia</label><input type="text" id="provincia" required></div>
+        <div class="form-group"><label>Dirección</label><input type="text" id="direccion" required></div>
+        <div class="form-group"><label>Referencia</label><input type="text" id="referencia"></div>
+        <div class="form-group"><label>Código Postal</label><input type="text" id="codigo_postal"></div>
+        <div class="form-group"><label>Número de DNI</label><input type="text" id="dni" maxlength="8" required></div>
+        <div class="form-group"><label>Número de Teléfono</label><input type="tel" id="telefono" required></div>
+
+        <button type="button" onclick="enviarPedido()" 
+                style="background:linear-gradient(90deg,var(--gold),#ffaa00);color:#111;border:none;padding:18px;width:100%;border-radius:50px;font-weight:700;margin-top:20px;">
+          Enviar Pedido
+        </button>
+      </form>
+      <button onclick="closeCustomerForm()" style="background:none;border:none;color:#888;margin-top:15px;width:100%;">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- Modal Formas de Pago -->
+  <div id="payment-modal" class="modal">
+    <div class="modal-content" style="padding:30px;">
+      <h2 style="text-align:center;color:var(--gold);margin-bottom:30px;">💳 Formas de Pago</h2>
+      
+      <div style="background:rgba(255,215,0,0.1);padding:20px;border-radius:12px;margin-bottom:20px;">
+        <p><strong>Yape / Plin</strong></p>
+        <p>Número: <strong>952 303 473</strong></p>
+      </div>
+      
+      <div style="background:rgba(255,215,0,0.1);padding:20px;border-radius:12px;">
+        <p><strong>Banco de la Nación</strong></p>
+        <p>Cuenta Soles: <strong>04-150-595369</strong></p>
+        <p>CCI: <strong>018-751-004150595369-89</strong></p>
+        <p style="margin-top:15px;color:#ffdd88;">Después de pagar, envía el comprobante al WhatsApp: <strong>952 303 473</strong></p>
+      </div>
+
+      <button onclick="closePaymentModal()" style="background:#333;color:white;border:none;padding:16px;margin-top:25px;width:100%;border-radius:50px;">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- Firebase SDK - Agrega esto ANTES del script principal -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <script>
+    // === CONFIGURACIÓN DE FIREBASE ===
+    const firebaseConfig = {
+      apiKey: "AIzaSyC3NPqeNIKf1P0hHLLMiDge8F7FSpW3bD8",
+      authDomain: "megaloco-market.firebaseapp.com",
+      projectId: "megaloco-market",
+      storageBucket: "megaloco-market.firebasestorage.app",
+      messagingSenderId: "600858723415",
+      appId: "1:600858723415:web:96464828f30b389af20f12",
+      measurementId: "G-W4CFNCZ38Y"
+    };
+
+    // Inicializar Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    let cart = JSON.parse(localStorage.getItem('megalocoCart')) || [];
+
+    function saveCart() { localStorage.setItem('megalocoCart', JSON.stringify(cart)); }
+
+    function updateCartUI() {
+      const count = cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('cart-count').textContent = count;
+    }
+
+    async function loadProducts() {
+      const gallery = document.getElementById('gallery');
+      gallery.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:100px;color:#888;">Cargando productos desde la nube...</div>';
+
+      try {
+        const snapshot = await db.collection("productos").orderBy("timestamp", "desc").get();
+
+        if (snapshot.empty) {
+          gallery.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:100px;color:#888;">Aún no hay productos.<br>Agrega desde agregar-productos.html</div>`;
+          return;
+        }
+
+        gallery.innerHTML = '';
+
+        snapshot.forEach(doc => {
+          const product = doc.data();
+
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.setAttribute('data-id', product.id || Date.now());
+          card.setAttribute('data-name', product.name);
+          card.setAttribute('data-price', product.price);
+          card.setAttribute('data-img', product.img);
+          card.setAttribute('data-category', product.category);
+
+          card.innerHTML = `
+            <span style="position:absolute;top:14px;left:14px;background:var(--gold);padding:8px 20px;border-radius:30px;font-size:0.9rem;color:#111;font-weight:700;">${product.category}</span>
+            <img src="${product.img}" 
+                 alt="${product.name}" 
+                 style="width:100%; height:250px; object-fit:cover;"
+                 onerror="this.onerror=null; this.src='https://via.placeholder.com/300x250/333/ffd700?text=Imagen+No+Carga';">
+            <div style="padding:22px;">
+              <div style="font-weight:600;font-size:1.15rem;">${product.name}</div>
+              <div style="color:var(--light-text);margin:6px 0;">Envío S/ ${product.shipping || 8.00}</div>
+              <div style="color:var(--gold);font-weight:700;font-size:1.25rem;">S/ ${product.price}</div>
+              <button class="add-to-cart-btn" onclick="event.stopImmediatePropagation(); addToCart(this)">Agregar al carrito</button>
+            </div>
+          `;
+          gallery.appendChild(card);
+        });
+      } catch (e) {
+        console.error("Error cargando productos:", e);
+        gallery.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:100px;color:#ff2d55;">
+          Error al cargar productos desde la nube.<br>
+          Revisa la consola (F12) para más detalles.
+        </div>`;
+      }
+    }
+
+    function addToCart(btn) {
+      event.stopImmediatePropagation();
+      const card = btn.closest('.card');
+      const product = {
+        id: parseInt(card.dataset.id) || Date.now(),
+        name: card.dataset.name,
+        price: parseFloat(card.dataset.price),
+        img: card.dataset.img
+      };
+
+      const existing = cart.find(i => i.id === product.id);
+      if (existing) existing.qty++;
+      else cart.push({ ...product, qty: 1 });
+
+      saveCart();
+      updateCartUI();
+    }
+
+    function openCart() {
+      renderCart();
+      document.getElementById('cart-modal').style.display = 'flex';
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cart-items');
+      container.innerHTML = '';
+      if (cart.length === 0) {
+        container.innerHTML = '<p style="text-align:center;padding:60px;color:#888;">Tu carrito está vacío 😢</p>';
+        return;
+      }
+      cart.forEach((item) => {
+        const div = document.createElement('div');
+        div.style.marginBottom = '15px';
+        div.innerHTML = `<strong>${item.name}</strong> × ${item.qty} = S/ ${(item.price*item.qty).toFixed(2)}`;
+        container.appendChild(div);
+      });
+    }
+
+    // Flujo Pagar Ahora
+    document.getElementById('pay-now-btn').addEventListener('click', () => {
+      if (cart.length === 0) return;
+      document.getElementById('cart-modal').style.display = 'none';
+      document.getElementById('customer-form-modal').style.display = 'flex';
+    });
+
+    function closeCustomerForm() {
+      document.getElementById('customer-form-modal').style.display = 'none';
+    }
+
+    function enviarPedido() {
+      const datosCliente = {
+        nombres: document.getElementById('nombres').value || "Sin nombre",
+        pais: document.getElementById('pais').value,
+        departamento: document.getElementById('departamento').value,
+        provincia: document.getElementById('provincia').value,
+        direccion: document.getElementById('direccion').value,
+        referencia: document.getElementById('referencia').value || "-",
+        codigo_postal: document.getElementById('codigo_postal').value || "-",
+        dni: document.getElementById('dni').value,
+        telefono: document.getElementById('telefono').value,
+        fecha: new Date().toLocaleString('es-PE')
+      };
+
+      const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+      let orders = JSON.parse(localStorage.getItem('megalocoOrders')) || [];
+      
+      orders.push({
+        id: Date.now(),
+        date: datosCliente.fecha,
+        customer: datosCliente,
+        items: cart.map(item => ({
+          name: item.name,
+          qty: item.qty,
+          price: item.price
+        })),
+        total: total,
+        shipping: 8 * cart.reduce((sum, item) => sum + item.qty, 0)
+      });
+
+      localStorage.setItem('megalocoOrders', JSON.stringify(orders));
+
+      cart = [];
+      saveCart();
+      updateCartUI();
+
+      closeCustomerForm();
+      document.getElementById('payment-modal').style.display = 'flex';
+    }
+
+    function closePaymentModal() {
+      document.getElementById('payment-modal').style.display = 'none';
+    }
+
+    function closeSummaryModal() {
+      document.getElementById('summary-modal').style.display = 'none';
+    }
+
+    // Inicialización
+    window.onload = () => {
+      loadProducts();
+      updateCartUI();
+      document.getElementById('cart-trigger').addEventListener('click', openCart);
+    };
+  </script>
+</body>
+</html>
+</body>
+</html>
